@@ -42,6 +42,17 @@ export const PROJECTS: ProjectItem[] = [
     hostLabel: 'scuc-random-mc.onrender.com',
     highlights: ['Anonymous 1-on-1 Chat', 'Zero Signup', 'Instant Matching', 'Safety Moderation'],
   },
+  {
+    id: 'myoform',
+    number: '02',
+    title: 'MyoForm',
+    category: 'Web App · 3D Anatomy & Fitness',
+    description:
+      'Interactive full-body muscle and joint exercise directory with Standard and Advanced views, 360° 3D animated form tutorials, and an AI camera food and nutrition packet calorie scanner.',
+    url: 'https://myoform.netlify.app',
+    hostLabel: 'myoform.netlify.app',
+    highlights: ['Interactive Anatomy', '3D Form Tutorials', 'Food Calorie Scanner', 'Exercise Directory'],
+  },
 ];
 
 export const PROFILE = {
