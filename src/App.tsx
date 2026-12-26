@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -11,6 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import HangingIdCard from './components/HangingIdCard';
+import PageIntro from './components/PageIntro';
+import Reveal from './components/Reveal';
 import {
   PROFILE,
   PERSONAL_DETAILS,
@@ -36,6 +38,36 @@ export default function App() {
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
   const [isTelegramModalOpen, setIsTelegramModalOpen] = useState(false);
   const [copiedTelegram, setCopiedTelegram] = useState(false);
+  const [introReady, setIntroReady] = useState(false);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+
+  const handleIntroReveal = useCallback(() => {
+    setIntroReady(true);
+  }, []);
+
+  useEffect(() => {
+    let rafId = 0;
+    const updateProgress = () => {
+      rafId = 0;
+      const bar = progressBarRef.current;
+      if (!bar) return;
+      const maxScroll =
+        document.documentElement.scrollHeight - window.innerHeight;
+      const ratio = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      bar.style.transform = `scaleX(${ratio})`;
+    };
+    const onScroll = () => {
+      if (!rafId) rafId = window.requestAnimationFrame(updateProgress);
+    };
+    updateProgress();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      if (rafId) window.cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
 
   useEffect(() => {
     if (!isEmailModalOpen && !isTelegramModalOpen) return;
@@ -107,8 +139,17 @@ export default function App() {
 
   return (
     <div id="top" className="min-h-screen mesh-canvas text-[#F5F4F0] relative overflow-x-clip">
+      {/* Editorial opening curtain reveal */}
+      <PageIntro onRevealStart={handleIntroReveal} />
+
       {/* Zone-disciplined Top Navigation Bar */}
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0D1012]/80 backdrop-blur-md">
+        <div
+          ref={progressBarRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[-1px] left-0 right-0 h-[1.5px] origin-left bg-gradient-to-r from-[#D4AF7A]/70 via-[#E6CCA4] to-[#D4AF7A]"
+          style={{ transform: 'scaleX(0)' }}
+        />
         <div className="max-w-[1200px] mx-auto px-4 sm:px-10 h-16 flex items-center justify-between gap-4 sm:gap-8">
           <a
             href="#top"
@@ -168,22 +209,34 @@ export default function App() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-start">
             {/* Left Typographic Column */}
             <div className="lg:col-span-7 pt-2 sm:pt-12 lg:pt-24 order-2 lg:order-1 min-w-0">
-              <h1 className="font-display font-semibold tracking-[-0.03em] text-[#F5F4F0] leading-[1.04] text-balance text-[clamp(2.35rem,5.4vw,4.5rem)]">
+              <h1
+                style={{ transitionDelay: '120ms' }}
+                className={`hero-reveal ${introReady ? 'is-ready' : ''} font-display font-semibold tracking-[-0.03em] text-[#F5F4F0] leading-[1.04] text-balance text-[clamp(2.35rem,5.4vw,4.5rem)]`}
+              >
                 Al Amin{' '}
                 <span className="font-serif italic font-normal text-[#D4AF7A]">
                   Ifran
                 </span>
               </h1>
 
-              <p className="mt-3 sm:mt-4 font-serif italic text-[clamp(1.1rem,2vw,1.5rem)] text-[#E6CCA4] leading-snug">
+              <p
+                style={{ transitionDelay: '210ms' }}
+                className={`hero-reveal ${introReady ? 'is-ready' : ''} mt-3 sm:mt-4 font-serif italic text-[clamp(1.1rem,2vw,1.5rem)] text-[#E6CCA4] leading-snug`}
+              >
                 {PROFILE.roles.join(' · ')}
               </p>
 
-              <p className="mt-5 sm:mt-6 max-w-[56ch] text-[15px] sm:text-[16px] leading-[1.7] text-[#C4C4C9]">
+              <p
+                style={{ transitionDelay: '290ms' }}
+                className={`hero-reveal ${introReady ? 'is-ready' : ''} mt-5 sm:mt-6 max-w-[56ch] text-[15px] sm:text-[16px] leading-[1.7] text-[#C4C4C9]`}
+              >
                 {PROFILE.bio}
               </p>
 
-              <div className="mt-7 sm:mt-9 flex flex-wrap items-center gap-3">
+              <div
+                style={{ transitionDelay: '370ms' }}
+                className={`hero-reveal ${introReady ? 'is-ready' : ''} mt-7 sm:mt-9 flex flex-wrap items-center gap-3`}
+              >
                 <a
                   href="#about"
                   className="px-5 py-2.5 text-[14px] font-medium text-[#0B0B0C] bg-[#D4AF7A] hover:bg-[#E6CCA4] rounded-lg transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6CCA4]"
@@ -202,13 +255,18 @@ export default function App() {
             </div>
 
             {/* Right Corner-Hung Interactive Lanyard ID Card */}
-            <div className="lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end min-w-0 w-full">
+            <div
+              className={`hero-card-reveal ${introReady ? 'is-ready' : ''} lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end min-w-0 w-full`}
+            >
               <HangingIdCard />
             </div>
           </div>
 
           {/* Full-Width Key Facts Strip Below Hero Split */}
-          <div className="mt-12 lg:mt-16 pt-8 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-x-6 sm:gap-x-8 gap-y-6">
+          <div
+            style={{ transitionDelay: '460ms' }}
+            className={`hero-reveal ${introReady ? 'is-ready' : ''} mt-12 lg:mt-16 pt-8 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-x-6 sm:gap-x-8 gap-y-6`}
+          >
             <div className="min-w-0">
               <div className="font-mono text-[11px] tracking-[0.06em] text-[#8A8A91]">Education</div>
               <div className="mt-1 font-serif italic text-[18px] sm:text-[19px] text-[#F5F4F0]">
@@ -250,7 +308,7 @@ export default function App() {
           className="border-t border-white/10 bg-[#101417]/62 overflow-x-clip"
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-10 py-16 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
-            <div className="lg:col-span-5 min-w-0">
+            <Reveal className="lg:col-span-5 min-w-0">
               <p className="font-mono text-[12px] tracking-[0.06em] text-[#D4AF7A]">
                 01. Introduction
               </p>
@@ -268,9 +326,9 @@ export default function App() {
                 code, or studying system vulnerabilities from a defensive
                 perspective, I value clarity, restraint, and practical craft.
               </p>
-            </div>
+            </Reveal>
 
-            <div className="lg:col-span-7 min-w-0">
+            <Reveal delayMs={100} className="lg:col-span-7 min-w-0">
               <dl className="divide-y divide-white/10 border-t border-b border-white/10">
                 {PERSONAL_DETAILS.map((row) => (
                   <div
@@ -306,14 +364,14 @@ export default function App() {
                   </div>
                 ))}
               </dl>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         {/* Section 2: Skills & Areas of Work */}
         <section id="skills" className="border-t border-white/10 overflow-x-clip">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-10 py-16 sm:py-20 lg:py-24">
-            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 min-w-0">
+            <Reveal className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 min-w-0">
               <div className="min-w-0">
                 <p className="font-mono text-[12px] tracking-[0.06em] text-[#D4AF7A]">
                   02. Capabilities
@@ -354,13 +412,14 @@ export default function App() {
                   })}
                 </div>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-8">
-              {visibleSkills.map((area) => (
+            <Reveal delayMs={80} className="mt-10 sm:mt-12 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6 lg:gap-8">
+              {visibleSkills.map((area, idx) => (
                 <article
-                  key={area.id}
-                  className="min-w-0 w-full bg-[#13181B]/78 rounded-2xl p-5 sm:p-8 border border-white/10 shadow-[0_14px_34px_-22px_rgba(0,0,0,0.7)] flex flex-col justify-between"
+                  key={`${activeFilter}-${area.id}`}
+                  style={{ animationDelay: `${idx * 55}ms` }}
+                  className="skill-enter min-w-0 w-full bg-[#13181B]/78 rounded-2xl p-5 sm:p-8 border border-white/10 shadow-[0_14px_34px_-22px_rgba(0,0,0,0.7)] flex flex-col justify-between"
                 >
                   <div className="min-w-0">
                     <div className="font-mono text-[12px] text-[#D4AF7A] tabular-nums">
@@ -395,7 +454,7 @@ export default function App() {
                   </div>
                 </article>
               ))}
-            </div>
+            </Reveal>
           </div>
         </section>
 
@@ -405,7 +464,7 @@ export default function App() {
           className="border-t border-white/10 bg-[#101417]/62 overflow-x-clip"
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-10 py-16 sm:py-20 lg:py-24">
-            <div className="max-w-2xl">
+            <Reveal className="max-w-2xl">
               <p className="font-mono text-[12px] tracking-[0.06em] text-[#D4AF7A]">
                 03. Selected Work
               </p>
@@ -418,9 +477,10 @@ export default function App() {
               <p className="mt-4 text-[15px] sm:text-[15.5px] leading-[1.7] text-[#B0B0B5]">
                 Live web applications and tools I&apos;ve built and published. More projects will be added here as they launch.
               </p>
-            </div>
+            </Reveal>
 
-            <div
+            <Reveal
+              delayMs={90}
               className={`mt-10 sm:mt-12 grid grid-cols-1 gap-5 sm:gap-6 ${
                 PROJECTS.length > 1 ? 'md:grid-cols-2' : 'max-w-3xl'
               }`}
@@ -482,7 +542,7 @@ export default function App() {
                   </div>
                 </article>
               ))}
-            </div>
+            </Reveal>
           </div>
         </section>
 
@@ -492,7 +552,7 @@ export default function App() {
           className="border-t border-white/10 overflow-x-clip"
         >
           <div className="max-w-[1200px] mx-auto px-4 sm:px-10 py-16 sm:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
-            <div className="lg:col-span-5 min-w-0">
+            <Reveal className="lg:col-span-5 min-w-0">
               <p className="font-mono text-[12px] tracking-[0.06em] text-[#D4AF7A]">
                 04. Academics
               </p>
@@ -517,9 +577,9 @@ export default function App() {
                   {PROFILE.education.location}
                 </p>
               </div>
-            </div>
+            </Reveal>
 
-            <div className="lg:col-span-7 min-w-0">
+            <Reveal delayMs={100} className="lg:col-span-7 min-w-0">
               <ul className="divide-y divide-white/10 border-t border-b border-white/10">
                 {CORE_SUBJECTS.map((subject) => (
                   <li
@@ -540,14 +600,14 @@ export default function App() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </Reveal>
           </div>
         </section>
 
         {/* Section 5: Social Links & Contact */}
         <section id="contact" className="border-t border-white/10 bg-[#101417]/62 overflow-x-clip">
           <div className="max-w-[1200px] mx-auto px-4 sm:px-10 py-16 sm:py-20 lg:py-24">
-            <div className="max-w-2xl">
+            <Reveal className="max-w-2xl">
               <p className="font-mono text-[12px] tracking-[0.06em] text-[#D4AF7A]">
                 05. Contact
               </p>
@@ -561,9 +621,9 @@ export default function App() {
                 Reach out for web or app projects, graphic design, visual editing,
                 or cybersecurity discussions via email or social profiles below.
               </p>
-            </div>
+            </Reveal>
 
-            <div className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
+            <Reveal delayMs={100} className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4 sm:gap-5">
               <a
                 href={`mailto:${PROFILE.social.email}`}
                 className="group min-w-0 bg-[#D4AF7A] text-[#0B0B0C] rounded-2xl p-6 sm:p-7 flex flex-col justify-between min-h-[156px] sm:min-h-[168px] transition-colors hover:bg-[#E6CCA4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#E6CCA4]"
@@ -661,7 +721,7 @@ export default function App() {
                   </div>
                 </div>
               </button>
-            </div>
+            </Reveal>
           </div>
         </section>
       </main>

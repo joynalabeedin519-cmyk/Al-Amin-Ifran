@@ -112,11 +112,131 @@ body {
   scrollbar-width: none;
 }
 
+/* Subtle page entrance & scroll-reveal effects (compositor-only) */
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes intro-line {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes card-fade-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.intro-curtain {
+  transition: transform 0.78s cubic-bezier(0.76, 0, 0.24, 1), opacity 0.65s ease;
+}
+
+.intro-curtain.is-leaving {
+  transform: translate3d(0, -100%, 0);
+}
+
+.intro-mark {
+  animation: intro-rise 0.55s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both;
+}
+
+.intro-hairline {
+  transform-origin: left center;
+  animation: intro-line 0.72s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+}
+
+.intro-caption {
+  animation: intro-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) 0.26s both;
+}
+
+.hero-reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0);
+  transition:
+    opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.78s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-reveal.is-ready {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Remove transform after settling so 3D ID card stays razor-sharp */
+.hero-card-reveal {
+  opacity: 0;
+  transform: translate3d(0, -16px, 0);
+}
+
+.hero-card-reveal.is-ready {
+  opacity: 1;
+  transform: none;
+  animation: card-fade-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) 0.1s backwards;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@keyframes skill-swap {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.skill-enter {
+  animation: skill-swap 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .badge-flipper {
     transition-duration: 0.01ms;
+  }
+  .intro-curtain {
+    display: none !important;
+  }
+  .hero-reveal,
+  .hero-card-reveal,
+  .scroll-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    animation: none !important;
+  }
+  .skill-enter {
+    animation: none !important;
   }
 }
