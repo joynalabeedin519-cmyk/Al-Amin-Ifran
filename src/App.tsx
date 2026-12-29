@@ -205,7 +205,7 @@ export default function App() {
 
       <main className="relative z-10 overflow-x-clip">
         {/* Hero Split Section with Corner-Anchored Hanging ID Card */}
-        <section className="max-w-[1200px] mx-auto px-4 sm:px-10 pb-14 lg:pb-20">
+        <section className="relative z-20 max-w-[1200px] mx-auto px-4 sm:px-10 pb-14 lg:pb-20">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 items-start">
             {/* Left Typographic Column */}
             <div className="lg:col-span-7 pt-2 sm:pt-12 lg:pt-24 order-2 lg:order-1 min-w-0">
@@ -256,7 +256,7 @@ export default function App() {
 
             {/* Right Corner-Hung Interactive Lanyard ID Card */}
             <div
-              className={`hero-card-reveal ${introReady ? 'is-ready' : ''} lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end min-w-0 w-full`}
+              className={`hero-card-reveal ${introReady ? 'is-ready' : ''} relative z-30 lg:col-span-5 order-1 lg:order-2 flex justify-center lg:justify-end min-w-0 w-full`}
             >
               <HangingIdCard />
             </div>

@@ -11,6 +11,7 @@ interface PhysicsState {
   angle: number;
   omega: number;
   compact: boolean;
+  desktopFree: boolean;
   dragging: boolean;
   dragOffsetX: number;
   dragOffsetY: number;
@@ -70,6 +71,7 @@ export default function HangingIdCard() {
     angle: -0.09,
     omega: 0.25,
     compact: typeof window !== 'undefined' ? window.innerWidth < 640 : false,
+    desktopFree: typeof window !== 'undefined' ? window.innerWidth >= 768 : false,
     dragging: false,
     dragOffsetX: 0,
     dragOffsetY: 0,
@@ -89,13 +91,15 @@ export default function HangingIdCard() {
       if (!stage) return;
       const w = stage.clientWidth;
       const compact = window.innerWidth < 640;
+      const desktopFree = window.innerWidth >= 768;
       const spec = compact ? MOBILE_CARD : DESKTOP_CARD;
       anchorRef.current = { x: w / 2, y: 0, restLength: spec.restLength };
       setIsCompact(compact);
 
       const p = physicsRef.current;
       p.compact = compact;
-      if (!p.dragging && Math.abs(p.x - w / 2) > w * 0.65) {
+      p.desktopFree = desktopFree;
+      if (!p.dragging && !desktopFree && Math.abs(p.x - w / 2) > w * 0.65) {
         p.x = w / 2;
         p.y = spec.restLength;
         p.vx = 0;
@@ -140,7 +144,10 @@ export default function HangingIdCard() {
           const k = 36;
           const relVel = s.vx * nx + s.vy * ny;
           const c = 7.2;
-          const tension = k * stretch + c * relVel;
+          // Softly cap elastic return force for long stretches on both desktop & mobile
+          const cap = s.desktopFree ? 220 : 145;
+          const effStretch = Math.min(stretch, cap) + Math.max(0, stretch - cap) * 0.16;
+          const tension = k * effStretch + c * relVel;
           fx -= tension * nx;
           fy -= tension * ny;
         } else {
@@ -165,20 +172,67 @@ export default function HangingIdCard() {
         s.x += s.vx * dt;
         s.y += s.vy * dt;
 
-        const stageW = stageRef.current?.clientWidth || 340;
-        const maxSide = Math.max(stageW * 0.44, 108);
-        if (s.x < ax - maxSide) {
-          s.x = ax - maxSide;
-          s.vx *= -0.45;
-        } else if (s.x > ax + maxSide) {
-          s.x = ax + maxSide;
-          s.vx *= -0.45;
-        }
+        const stage = stageRef.current;
+        if (stage) {
+          const rect = stage.getBoundingClientRect();
+          if (s.desktopFree) {
+            const padX = spec.width * 0.35;
+            const minX = -rect.left + padX;
+            const maxX = window.innerWidth - rect.left - padX;
+            if (s.x < minX) {
+              s.x = minX;
+              s.vx *= -0.45;
+            } else if (s.x > maxX) {
+              s.x = maxX;
+              s.vx *= -0.45;
+            }
+            const maxY = Math.max(
+              ay + restLength + 240,
+              window.innerHeight - rect.top - spec.height * 0.3
+            );
+            if (s.y > maxY) {
+              s.y = maxY;
+              s.vy *= -0.35;
+            }
+            const minY = 20;
+            if (s.y < minY) {
+              s.y = minY;
+              s.vy *= -0.35;
+            }
+          } else {
+            // Mobile: keep the full card inside visible screen edges with generous downward swing
+            const halfW = spec.width / 2;
+            const edgePad = 8;
+            const minX =
+              window.innerWidth >= spec.width + edgePad * 2
+                ? -rect.left + halfW + edgePad
+                : ax - 24;
+            const maxX =
+              window.innerWidth >= spec.width + edgePad * 2
+                ? window.innerWidth - rect.left - halfW - edgePad
+                : ax + 24;
+            if (s.x < minX) {
+              s.x = minX;
+              s.vx *= -0.45;
+            } else if (s.x > maxX) {
+              s.x = maxX;
+              s.vx *= -0.45;
+            }
 
-        const maxY = ay + restLength + (s.compact ? 95 : 148);
-        if (s.y > maxY) {
-          s.y = maxY;
-          s.vy *= -0.35;
+            const maxY = Math.max(
+              ay + restLength + 200,
+              window.innerHeight - rect.top - spec.height - 16
+            );
+            if (s.y > maxY) {
+              s.y = maxY;
+              s.vy *= -0.35;
+            }
+            const minY = 18;
+            if (s.y < minY) {
+              s.y = minY;
+              s.vy *= -0.35;
+            }
+          }
         }
 
         const strapAngle = Math.atan2(s.x - ax, Math.max(20, s.y - ay));
@@ -298,18 +352,38 @@ export default function HangingIdCard() {
     s.vy = s.vy * 0.4 + instVy * 0.6;
 
     const { x: ax, y: ay } = anchorRef.current;
-    const maxRadius = s.compact ? 185 : 280;
-    const dx = nextX - ax;
-    const dy = Math.max(24, nextY - ay);
-    const dist = Math.hypot(dx, dy);
-
-    if (dist > maxRadius) {
-      const ratio = maxRadius / dist;
-      s.x = ax + dx * ratio;
-      s.y = ay + dy * ratio;
+    const spec = s.compact ? MOBILE_CARD : DESKTOP_CARD;
+    if (s.desktopFree) {
+      // Allow dragging freely across the entire visible desktop viewport
+      const padX = DESKTOP_CARD.width * 0.25;
+      const minX = -rect.left + padX;
+      const maxX = window.innerWidth - rect.left - padX;
+      const minY = Math.max(20, -rect.top + 72);
+      const maxY = Math.max(
+        ay + DESKTOP_CARD.restLength + 240,
+        window.innerHeight - rect.top - DESKTOP_CARD.height * 0.22
+      );
+      s.x = Math.max(minX, Math.min(maxX, nextX));
+      s.y = Math.max(minY, Math.min(maxY, nextY));
     } else {
-      s.x = ax + dx;
-      s.y = ay + dy;
+      // Mobile: keep the entire card visibly inside the phone screen edges and allow full downward drag
+      const halfW = spec.width / 2;
+      const edgePad = 8;
+      const minX =
+        window.innerWidth >= spec.width + edgePad * 2
+          ? -rect.left + halfW + edgePad
+          : ax - 24;
+      const maxX =
+        window.innerWidth >= spec.width + edgePad * 2
+          ? window.innerWidth - rect.left - halfW - edgePad
+          : ax + 24;
+      const minY = Math.max(18, -rect.top + 68);
+      const maxY = Math.max(
+        ay + spec.restLength + 220,
+        window.innerHeight - rect.top - spec.height - 16
+      );
+      s.x = Math.max(minX, Math.min(maxX, nextX));
+      s.y = Math.max(minY, Math.min(maxY, nextY));
     }
 
     const targetAngle = Math.max(
@@ -350,7 +424,7 @@ export default function HangingIdCard() {
   const activeSpec = isCompact ? MOBILE_CARD : DESKTOP_CARD;
 
   return (
-    <div className="relative flex flex-col items-center w-full max-w-full overflow-x-clip select-none">
+    <div className={`relative flex flex-col items-center w-full max-w-full overflow-visible select-none ${isDragging ? 'z-50' : 'z-20'}`}>
       {/* Interactive Physics Stage */}
       <div
         ref={stageRef}
@@ -462,8 +536,8 @@ export default function HangingIdCard() {
             transformOrigin: 'top center',
             touchAction: 'none',
           }}
-          className={`absolute top-0 left-0 z-20 ${
-            isDragging ? 'cursor-grabbing' : 'cursor-grab'
+          className={`absolute top-0 left-0 ${
+            isDragging ? 'cursor-grabbing z-50' : 'cursor-grab z-20'
           }`}
           role="region"
           aria-label="Interactive hanging identity card for Al Amin Ifran. Drag to swing or double-click to flip."
