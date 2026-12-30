@@ -485,10 +485,16 @@ export default function App() {
                 PROJECTS.length > 1 ? 'md:grid-cols-2' : 'max-w-3xl'
               }`}
             >
-              {PROJECTS.map((project) => (
+              {PROJECTS.map((project, projectIdx) => (
                 <article
                   key={project.id}
-                  className="group min-w-0 w-full bg-[#13181B]/82 rounded-2xl p-6 sm:p-8 border border-white/12 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.75)] flex flex-col justify-between transition-colors hover:border-[#D4AF7A]/35"
+                  className={`group min-w-0 w-full bg-[#13181B]/82 rounded-2xl p-6 sm:p-8 border border-white/12 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.75)] flex flex-col justify-between transition-colors hover:border-[#D4AF7A]/35 ${
+                    PROJECTS.length > 1 &&
+                    PROJECTS.length % 2 === 1 &&
+                    projectIdx === PROJECTS.length - 1
+                      ? 'md:col-span-2'
+                      : ''
+                  }`}
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center justify-between gap-2">

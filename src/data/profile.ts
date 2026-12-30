@@ -53,6 +53,17 @@ export const PROJECTS: ProjectItem[] = [
     hostLabel: 'myoform.netlify.app',
     highlights: ['Interactive Anatomy', '3D Form Tutorials', 'Food Calorie Scanner', 'Exercise Directory'],
   },
+  {
+    id: 'airpulse-studio',
+    number: '03',
+    title: 'AirPulse Studio',
+    category: 'Web App · Hand-Tracking Studio',
+    description:
+      'Webcam-based hand-tracking interactive studio featuring Air Guitar, JARVIS 3D Draw, and Air Fight Arena for gesture-controlled web experiences.',
+    url: 'https://airpulsestudio.netlify.app/',
+    hostLabel: 'airpulsestudio.netlify.app',
+    highlights: ['Hand Tracking', 'Air Guitar', 'JARVIS 3D Draw', 'Air Fight Arena'],
+  },
 ];
 
 export const PROFILE = {
