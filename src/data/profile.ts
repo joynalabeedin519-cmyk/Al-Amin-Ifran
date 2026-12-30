@@ -64,6 +64,17 @@ export const PROJECTS: ProjectItem[] = [
     hostLabel: 'airpulsestudio.netlify.app',
     highlights: ['Hand Tracking', 'Air Guitar', 'JARVIS 3D Draw', 'Air Fight Arena'],
   },
+  {
+    id: 'talvoro-dj-mixer',
+    number: '04',
+    title: 'Talvoro DJ Mixer',
+    category: 'Web App · DJ & Audio Mixer',
+    description:
+      'Full-featured browser DJ mixer with dual decks, EQ, filter, crossfader, live FX, 16 sound pads, beat loops, vinyl scratching, and live mix recording.',
+    url: 'https://talvoro.netlify.app/',
+    hostLabel: 'talvoro.netlify.app',
+    highlights: ['Dual Decks & Crossfader', '16 Sound Pads', 'Live FX & Loops', 'Mix Recording'],
+  },
 ];
 
 export const PROFILE = {
